@@ -1,0 +1,66 @@
+name: FDA 데이터 갱신과 사이트 배포
+
+on:
+  push:
+    branches: [main]        # 사이트 파일을 고쳐 올리면 바로 다시 배포
+  schedule:
+    - cron: '23 3 * * 2'    # 매주 화요일 03:23 UTC (한국 시간 12:23)
+  workflow_dispatch:        # Actions 탭에서 "Run workflow"로 직접 실행
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: FDA에서 데이터 받기
+        run: node scripts/fetch-data.mjs
+
+      - name: 받은 데이터를 저장소 기록으로 남기기
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/recalls.json
+          if git diff --cached --quiet; then
+            echo "바뀐 데이터가 없습니다."
+          else
+            git commit -m "FDA 리콜 데이터 갱신 $(date -u +%Y-%m-%d)"
+            git push
+          fi
+
+      - name: 배포할 파일 모으기
+        run: |
+          mkdir -p _site/data
+          cp index.html _site/
+          cp data/recalls.json _site/data/
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

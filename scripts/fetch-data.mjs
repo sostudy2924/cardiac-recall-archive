@@ -1,0 +1,63 @@
+// FDA openFDA에서 심혈관 분야 의료기기 리콜 데이터를 받아 data/recalls.json으로 저장합니다.
+// GitHub Actions에서 매주 실행됩니다. 직접 실행: node scripts/fetch-data.mjs
+import { writeFile, mkdir } from 'node:fs/promises';
+
+const API = process.env.API_BASE || 'https://api.fda.gov';
+const SEARCH = 'openfda.medical_specialty_description:%22Cardiovascular%22';
+const BASE = `${API}/device/recall.json?search=${SEARCH}`;
+
+const QUERIES = {
+  total: '&limit=1',
+  dates: '&count=event_date_initiated',
+  causes: '&count=root_cause_description.exact&limit=1000',
+};
+
+async function get(q, tries = 3) {
+  const url = BASE + q;
+  for (let i = 1; i <= tries; i++) {
+    try {
+      const res = await fetch(url, { headers: { 'User-Agent': 'cardiac-recall-archive (GitHub Actions)' } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    } catch (e) {
+      console.log(`조회 실패 ${i}/${tries}: ${url} (${e.message})`);
+      if (i === tries) throw e;
+      await new Promise(r => setTimeout(r, 2000 * i));
+    }
+  }
+}
+
+const total = await get(QUERIES.total);
+await new Promise(r => setTimeout(r, 600));
+const dates = await get(QUERIES.dates);
+await new Promise(r => setTimeout(r, 600));
+const causes = await get(QUERIES.causes);
+
+const totalCount = total?.meta?.results?.total;
+if (!Number.isInteger(totalCount) || !Array.isArray(dates?.results) || !Array.isArray(causes?.results)) {
+  throw new Error('FDA 응답 형식이 예상과 다릅니다. 저장하지 않았습니다.');
+}
+
+const dateSum = dates.results.reduce((s, r) => s + r.count, 0);
+const causeSum = causes.results.reduce((s, r) => s + r.count, 0);
+
+const out = {
+  fetched_at: new Date().toISOString(),
+  fda_last_updated: total.meta.last_updated ?? null,
+  filter: 'openfda.medical_specialty_description = "Cardiovascular"',
+  queries: Object.fromEntries(Object.entries(QUERIES).map(([k, q]) => [k, 'https://api.fda.gov/device/recall.json?search=' + SEARCH + q])),
+  total: totalCount,
+  date_counts: dates.results.map(r => ({ time: String(r.time), count: r.count })),
+  root_causes: causes.results.map(r => ({ term: r.term, count: r.count })),
+};
+
+await mkdir('data', { recursive: true });
+await writeFile('data/recalls.json', JSON.stringify(out) + '\n');
+
+console.log('---- 받은 데이터 ----');
+console.log(`FDA 갱신일: ${out.fda_last_updated}`);
+console.log(`전체 건수: ${totalCount}`);
+console.log(`날짜 수: ${out.date_counts.length}일 (첫 날 ${out.date_counts[0]?.time}, 마지막 날 ${out.date_counts.at(-1)?.time})`);
+console.log(`날짜별 건수 합: ${dateSum} (리콜 시작일이 없는 기록은 빠지므로 전체보다 작을 수 있음)`);
+console.log(`근본 원인 분류 수: ${out.root_causes.length}, 합: ${causeSum}`);
+console.log('data/recalls.json 저장 완료');
