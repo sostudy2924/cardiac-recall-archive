@@ -51,7 +51,7 @@ header .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-ite
 </style>
 <section class="hero wrap" aria-labelledby="t">
   <h1 id="t">2002년부터 지금까지, 심장 기기 리콜 <span id="total" class="num val">—</span>건<sup><a data-q="&limit=1" target="_blank" rel="noopener" aria-label="출처 1: FDA 원본 조회 결과 새 탭에서 열기">1</a></sup></h1>
-  <p class="lede">미국 FDA가 공개한 의료기기 리콜 기록 가운데 심혈관 분야 기기만 모았습니다. 숫자는 매주 FDA에서 자동으로 새로 받아 옵니다. 숫자 옆 번호를 누르면 FDA 원본 데이터가 열립니다.</p>
+  <p class="lede">미국 FDA가 공개한 의료기기 리콜 기록에서 심혈관 분야만 골라 모았습니다. 숫자는 매주 FDA에서 새로 받아 오고, 숫자 옆 번호를 누르면 원본 데이터를 직접 볼 수 있습니다.</p>
   <dl class="figs">
     <div class="fig">
       <dt>최근 12개월</dt>
@@ -100,6 +100,203 @@ body:not(.ready) .val{opacity:.35}
 </section>
 
 <style>
+.sec{padding-block:clamp(44px,7vh,76px) 0}
+.sec+.sec{margin-top:clamp(44px,7vh,76px);border-top:1px solid var(--rule)}
+.sec h2+.lead{margin-top:14px}
+.lead b{font-weight:650;color:var(--redink)}
+.sec h2{margin:0;font-size:clamp(22px,2.6vw,30px);font-weight:700;letter-spacing:-.02em;line-height:1.25}
+.sec .lead{margin:12px 0 0;font-size:18px;line-height:1.65;max-width:36em}
+.sec .unit{margin:8px 0 28px;font-size:15px;line-height:1.65;color:var(--mute);max-width:44em}
+.bars{margin:0;padding:0;list-style:none;border-top:1px solid var(--ink)}
+.bars li{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 5.5em;gap:6px 20px;align-items:center;padding:11px 0;border-bottom:1px solid var(--rule)}
+.bars .lb{font-size:16px;line-height:1.35}
+.bars .v{text-align:right;font-size:16px;font-weight:650}
+.bars .tr{display:block;height:12px;background:var(--surface);border-radius:2px;overflow:hidden}
+.bars .fill{display:block;height:100%;background:var(--bar);width:0;transition:width .9s cubic-bezier(.2,.7,.2,1)}
+.bars li.top .fill{background:var(--red)}
+.bars li.dim .lb,.bars li.dim .v{color:var(--mute)}
+.bars li.dim .fill{background:#c9bcbc}
+.codes{display:inline-flex;gap:6px;margin-left:10px;vertical-align:1px}
+.codes a{display:inline-flex;align-items:center;min-height:28px;padding:0 8px;border:1px solid var(--rule);border-radius:4px;font-size:12.5px;font-weight:600;letter-spacing:.02em;color:var(--redink);text-decoration:none;background:var(--bg)}
+.codes a:hover{border-color:var(--redink);background:var(--redtint)}
+@media(max-width:640px){.bars li{grid-template-columns:minmax(0,1fr) 4.5em}.bars .lb{grid-column:1/-1}.bars .tr{grid-column:1}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 24px;margin:0 0 12px;font-size:15px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;vertical-align:-1px;border-radius:2px;background:var(--sw)}
+.pair li{padding:12px 0}
+.pair .tr+.tr{margin-top:4px}
+.pair .trs{display:block}
+.pair .v{line-height:1.45;font-size:15px}
+.pair .v b{display:block;font-weight:650}
+.pair .v b+b{color:var(--redink)}
+.pair .fill.pm{background:var(--red)}
+.warn{margin:16px 0 0;padding:12px 14px;border-left:3px solid var(--redink);background:var(--redtint);font-size:15px;line-height:1.6;max-width:44em}
+.paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));margin:0 0 32px;border-top:1px solid var(--rule)}
+.paths div{padding:12px 16px 4px 0}
+.paths dt{font-size:14px;color:var(--mute)}
+.paths dd{margin:2px 0 0;font-size:26px;font-weight:650}
+.paths dd small{font-size:14px;font-weight:400;color:var(--mute)}
+.subh{margin:36px 0 10px;font-size:16px;font-weight:650}
+details.more{margin-top:14px;font-size:15px}
+details.more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--redink)}
+details.more .bars{margin-top:6px}
+details.orig{margin-top:20px;font-size:14px;color:var(--mute)}
+details.orig summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+details.orig table{width:100%;border-collapse:collapse}
+details.orig td{padding:6px 12px 6px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+details.orig td:last-child{text-align:right;white-space:nowrap;padding-right:0}
+.loading{color:var(--mute);font-size:15px}
+</style>
+<style>
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:0 32px;margin:0;border-top:1px solid var(--ink)}
+.keys div{padding:16px 0;border-bottom:1px solid var(--rule)}
+.keys dt{font-size:17px;font-weight:650}
+.keys dd{margin:6px 0 0;font-size:16px;line-height:1.7}
+.steps{margin:0;padding:0;list-style:none;border-top:1px solid var(--ink)}
+.steps li{padding:18px 0;border-bottom:1px solid var(--rule)}
+.steps h3{margin:0;font-size:17px;font-weight:650}
+.steps h3 span{color:var(--redink);margin-right:8px}
+.steps p{margin:6px 0 0;font-size:16px;line-height:1.75;max-width:44em}
+.go{display:inline-flex;align-items:center;min-height:40px;margin-top:10px;padding:0 14px;border:1px solid var(--rule);border-radius:6px;font-size:14px;font-weight:500;text-decoration:none;background:var(--bg)}
+.go:hover{border-color:var(--redink);color:var(--redink)}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:0;padding:0;list-style:none}
+.checks li{padding:16px;background:var(--surface);border-radius:6px}
+.checks b{display:block;font-size:16px;font-weight:650}
+.checks p{margin:6px 0 0;font-size:15px;line-height:1.7}
+.note{margin:20px 0 0;font-size:15px;line-height:1.7;color:var(--mute);max-width:46em}
+.tbl{overflow-x:auto;border-top:1px solid var(--ink)}
+.tbl table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.6;min-width:560px}
+.tbl th,.tbl td{padding:14px 16px 14px 0;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+.tbl th{font-weight:650;color:var(--mute);font-size:14px}
+.tbl td:first-child{font-weight:650;white-space:nowrap}
+@media(max-width:640px){.tbl{overflow:visible}.tbl table{min-width:0}.tbl thead{display:none}.tbl tr,.tbl td{display:block}.tbl tr{padding:14px 0;border-bottom:1px solid var(--rule)}.tbl td{padding:3px 0;border:0}.tbl td:first-child{font-size:17px;padding-bottom:6px}.tbl td[data-l]::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute)}.tbl td[data-l="결과"]{margin-top:6px}}
+.fee li{grid-template-columns:minmax(0,9em) minmax(0,1fr) 8.5em}
+.fee .v small{display:block;font-size:13px;font-weight:400;color:var(--mute)}
+@media(max-width:640px){.fee li{grid-template-columns:minmax(0,1fr) 8em}}
+.facts{margin:18px 0 0;padding:0;list-style:none}
+.facts li{padding:10px 0 10px 18px;position:relative;font-size:16px;line-height:1.7;max-width:46em}
+.facts li::before{content:"";position:absolute;left:0;top:21px;width:6px;height:6px;border-radius:50%;background:var(--redink)}
+</style>
+<style>
+.qa{margin:0;border-top:1px solid var(--ink)}
+.qa div{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr);gap:6px 32px;padding:18px 0;border-bottom:1px solid var(--rule)}
+.qa dt{font-size:17px;font-weight:650;line-height:1.5}
+.qa dd{margin:0;font-size:16px;line-height:1.75;max-width:40em}
+.qa dd b{font-weight:650;color:var(--redink)}
+@media(max-width:700px){.qa div{grid-template-columns:minmax(0,1fr)}}
+.cls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:0;padding:0;list-style:none}
+.cls li{padding:16px;border-radius:6px;background:var(--surface);border-top:4px solid var(--bar)}
+.cls li.c1{border-top-color:var(--red)}
+.cls li.c2{border-top-color:#b87d84}
+.cls b{display:block;font-size:17px;font-weight:650}
+.cls p{margin:6px 0 0;font-size:15px;line-height:1.7}
+.vs{margin:16px 0 0;padding:14px 16px;border-left:3px solid var(--redink);background:var(--redtint);font-size:16px;line-height:1.75;max-width:46em}
+</style>
+<section class="sec wrap" id="s-recall" aria-labelledby="h-recall">
+  <h2 id="h-recall">리콜이란 무엇일까<sup><a href="https://www.fda.gov/medical-devices/medical-device-recalls-and-early-alerts/what-medical-device-recall" target="_blank" rel="noopener" aria-label="출처 9: FDA 의료기기 리콜 설명 새 탭에서 열기">9</a></sup></h2>
+  <p class="lead">리콜은 이미 팔린 기기에 FDA 법을 어기는 문제가 있을 때, 회사가 그 기기를 <b>고치거나(시정)</b> <b>거둬들이는(회수)</b> 일입니다.</p>
+  <p class="unit">FDA의 리콜 설명과 미국 연방규정(21 CFR 7.3)을 바탕으로 정리했습니다.</p>
+  <dl class="qa">
+    <div><dt>리콜되면 그 기기를 못 쓰나요?</dt><dd>꼭 그렇지는 않습니다. 기기를 <b>점검하거나 조정하거나 수리하는 것</b>만으로 끝나는 리콜도 있습니다. 몸에 심은 기기가 리콜됐다고 해서 반드시 몸에서 빼야 하는 것도 아닙니다.</dd></div>
+    <div><dt>누가 리콜을 시작하나요?</dt><dd>대부분 <b>회사가 스스로</b> 시작하고 FDA에 알립니다. 회사가 거부하면 FDA가 법적으로 리콜을 요구할 수 있지만, 실제로 그럴 일은 드물었다고 FDA는 설명합니다.</dd></div>
+    <div><dt>FDA는 무엇을 하나요?</dt><dd>회사의 리콜 계획을 검토하고, 건강 위험을 평가해 위험 등급을 매깁니다. 리콜이 제대로 진행되는지 지켜보다가, 문제가 해결됐다고 확인한 뒤에야 리콜을 종료합니다.</dd></div>
+    <div><dt>왜 한 번에 제품이 수십 개씩 리콜되나요?</dt><dd>문제가 어느 기기에서 생길지 하나하나 예측할 수 없을 때는 <b>같은 생산 묶음(로트)이나 모델, 제품군 전체</b>를 리콜합니다. 그래서 이 사이트는 비교할 때 제품 수가 아니라 리콜 사건 수로 셉니다.</dd></div>
+    <div><dt>판매 중단은 모두 리콜인가요?</dt><dd>아닙니다. 위반이 없거나 FDA가 법적 조치를 하지 않을 만큼 가벼운 위반으로 회사가 제품을 거두는 일(시장 철수), 아직 판매되지 않고 회사가 관리하는 곳에 있는 제품을 거두는 일(재고 회수)은 리콜이 아닙니다.</dd></div>
+  </dl>
+  <p class="subh">리콜의 위험 등급</p>
+  <ul class="cls">
+    <li class="c1"><b>Class I</b><p>심각한 건강 문제나 사망을 일으킬 가능성이 상당한 경우입니다. 가장 위험한 등급입니다.</p></li>
+    <li class="c2"><b>Class II</b><p>일시적이거나 회복할 수 있는 건강 문제를 일으킬 수 있거나, 심각한 문제가 생길 가능성이 낮은 경우입니다.</p></li>
+    <li><b>Class III</b><p>건강 문제나 부상을 일으키지 않을 것으로 보이는 경우입니다.</p></li>
+  </ul>
+  <p class="vs">헷갈리기 쉬운 점: <b>기기 등급</b>은 3등급이 가장 엄격하게 관리되는 기기이지만, <b>리콜 등급</b>은 Class I이 가장 위험한 리콜입니다. 숫자 방향이 반대입니다.</p>
+  <p class="note">이 사이트의 건수에는 리콜 위험 등급이 들어 있지 않습니다. 그래서 리콜 건수가 많다는 것만으로 더 위험한 기기라고 말할 수는 없습니다.</p>
+</section>
+
+<section class="sec wrap" id="s-fee" aria-labelledby="h-fee">
+  <h2 id="h-fee">기기는 어떤 길로 시장에 나올까</h2>
+  <p class="lead">어떤 심사 경로를 거칠지는 기기의 위험 등급, 그리고 비교할 만한 기기가 이미 시장에 있는지에 따라 정해집니다. 대표적인 경로는 세 가지입니다.</p>
+  <p class="unit">수수료는 2027 회계연도(2026년 10월 1일~2027년 9월 30일) 금액으로, 2026년 12월 13일에 FDA 수수료표에서 확인했습니다. 수수료는 매년 10월에 바뀝니다.<sup><a href="https://www.fda.gov/forindustry/userfees/medicaldeviceuserfee/ucm452519.htm" target="_blank" rel="noopener" aria-label="출처 8: FDA 의료기기 수수료표 새 탭에서 열기">8</a></sup></p>
+  <div class="tbl"><table>
+    <thead><tr><th>경로</th><th>언제 쓰나</th><th>결과</th></tr></thead>
+    <tbody>
+      <tr><td>510(k)</td><td data-l="언제 쓰나">이미 팔리고 있는 비교 대상 기기가 있을 때 씁니다. 그 기기와 실질적으로 동등하다는 것을 보여야 합니다.</td><td data-l="결과">FDA cleared</td></tr>
+      <tr><td>De Novo</td><td data-l="언제 쓰나">비교 대상 기기가 없는 새로운 저·중위험 기기에 씁니다. 일반 관리, 또는 일반 관리와 특별 관리만으로 안전성과 유효성을 확보할 수 있어야 합니다.</td><td data-l="결과">1·2등급으로 분류되어 판매할 수 있고, 이후 다른 기기의 510(k) 비교 대상이 될 수 있습니다.</td></tr>
+      <tr><td>PMA</td><td data-l="언제 쓰나">3등급 기기에 씁니다. FDA가 안전성과 유효성을 과학적·규제적으로 심사합니다.</td><td data-l="결과">FDA approved</td></tr>
+      <tr><td>513(g)</td><td data-l="언제 쓰나">어느 경로인지 헷갈릴 때, 기기 분류 등에 관해 FDA에 정보를 요청하는 절차입니다.</td><td data-l="결과">—</td></tr>
+    </tbody>
+  </table></div>
+  <p class="subh">FDA에 내는 신청 수수료</p>
+  <p class="unit" style="margin-top:0">PMA 수수료는 510(k)의 약 22배입니다.</p>
+  <ol class="bars fee" id="feeBars"></ol>
+  <ul class="facts">
+    <li>신청 수수료와 별도로, 시설 등록비 <b>$13,785</b>를 해마다 냅니다.</li>
+    <li>소기업 금액은 FDA 소기업 인정 제도(SBD)에서 인정받은 회사만 받을 수 있습니다. 시설 등록비는 소기업도 그대로이고, 재정적 어려움을 증명한 일부만 면제받습니다(첫 등록 제외).</li>
+    <li>FDA가 인정한 제3자 심사 기관을 거친 510(k)는 FDA 수수료가 없습니다. 심사 기관이 받는 비용은 이 표에 없습니다.</li>
+    <li>이 금액은 FDA 수수료뿐입니다. 시험, 임상시험, 서류 준비에 드는 비용은 따로입니다.</li>
+    <li>510(k)의 결정 목표는 90 ‘FDA일’입니다. FDA가 추가 자료를 기다리는 동안은 날짜를 세지 않아서, 실제로는 더 오래 걸릴 수 있습니다.</li>
+  </ul>
+  <div class="q" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px">
+    <a class="go" href="https://www.fda.gov/medical-devices/premarket-submissions/reduced-medical-device-user-fees-small-business-determination-sbd-program" target="_blank" rel="noopener">FDA 소기업 인정 제도</a>
+    <a class="go" href="https://www.fda.gov/medical-devices/premarket-notification-510k/510k-submission-process" target="_blank" rel="noopener">510(k) 심사 과정</a>
+    <a class="go" href="https://fda.gov/medical-devices/premarket-submissions/de-novo-classification-request" target="_blank" rel="noopener">De Novo 안내</a>
+    <a class="go" href="https://www.fda.gov/medical-devices/premarket-submissions/premarket-approval-pma" target="_blank" rel="noopener">PMA 안내</a>
+  </div>
+</section>
+
+<section class="sec wrap" id="s-guide" aria-labelledby="h-guide">
+  <h2 id="h-guide">인허가 기록, 직접 찾아보기</h2>
+  <p class="lead">FDA는 의료기기 인허가 기록을 누구나 볼 수 있게 공개합니다. 아래 세 가지 개념만 알면 바로 찾아볼 수 있습니다.</p>
+  <p class="unit">FDA 공식 데이터베이스 안내를 바탕으로 정리했습니다.<sup><a href="https://www.fda.gov/Medical-Devices/Device-Advice-Comprehensive-Regulatory-Assistance/Medical-Device-Databases" target="_blank" rel="noopener" aria-label="출처 7: FDA 의료기기 데이터베이스 안내 새 탭에서 열기">7</a></sup></p>
+  <dl class="keys">
+    <div><dt>제품 코드</dt><dd>같은 종류의 기기에 붙는 영문 세 글자 코드입니다. 인허가, 부작용 보고, 리콜 기록을 이어 주는 열쇠입니다.</dd></div>
+    <div><dt>기기 등급</dt><dd>FDA가 그 기기를 얼마나 엄격하게 관리하는지 나타냅니다. 1등급이 가장 느슨하고, 3등급이 가장 엄격합니다.</dd></div>
+    <div><dt>분류 규정 번호</dt><dd>기기 분류는 미국 연방규정에 분야별로 실려 있습니다. 방사선과 기기는 892부, 일반·성형외과 기기는 878부처럼 나뉩니다.</dd></div>
+  </dl>
+  <p class="subh">찾아보는 순서</p>
+  <ol class="steps">
+    <li><h3><span>1단계</span>제품 코드 찾기</h3><p>기기 분류 데이터베이스에 기기 이름을 영어로 검색하면 제품 코드와 등급, 심사 부서가 나옵니다.</p><a class="go" href="https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPCD/classification.cfm" target="_blank" rel="noopener">기기 분류 데이터베이스</a></li>
+    <li><h3><span>2단계</span>TPLC에서 한 번에 보기</h3><p>제품 코드를 넣으면 시판 전 인허가(510(k), PMA)부터 시판 후 기록(부작용 보고, 리콜)까지 한 화면에 모입니다. 아래 기기 순위에서 코드를 누르면 이 화면이 바로 열립니다.</p><a class="go" href="https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfTPLC/tplc.cfm" target="_blank" rel="noopener">TPLC 데이터베이스</a></li>
+    <li><h3><span>3단계</span>510(k) 문서 읽기</h3><p>510(k) 데이터베이스는 번호, 신청 회사, 기기 이름, 제품 코드로 검색할 수 있습니다. 아래 예시 문서를 열어 보면 FDA의 결정 통지서, 사용 목적 페이지, 510(k) 요약서 순서로 이어집니다.</p><a class="go" href="https://www.fda.gov/Medical-Devices/Device-Advice-Comprehensive-Regulatory-Assistance/Medical-Device-Databases" target="_blank" rel="noopener">FDA 의료기기 데이터베이스 목록</a></li>
+  </ol>
+  <p class="subh">510(k) 요약서에서 볼 네 가지</p>
+  <ul class="checks">
+    <li><b>비교 대상 기기</b><p>어떤 기기와 비교했는지부터 봅니다. 이미 합법적으로 팔리는 기기이며, 대부분 510(k)를 거친 기기입니다.</p></li>
+    <li><b>사용 목적</b><p>비교 대상 기기와 사용 목적이 같은지 봅니다.</p></li>
+    <li><b>기술적 특성</b><p>설계, 재료, 에너지원이 같은지 봅니다. 다르다면 어떻게 다른지 비교한 설명이 있어야 합니다.</p></li>
+    <li><b>차이의 의미</b><p>기술이 다를 때는, 그 차이가 안전성과 유효성에 새로운 의문을 낳지 않아야 실질적으로 동등하다고 인정됩니다.</p></li>
+  </ul>
+  <a class="go" href="https://www.accessdata.fda.gov/cdrh_docs/pdf15/K152525.pdf" target="_blank" rel="noopener">실제 510(k) 문서 예시 (K152525, 요골동맥 압박 기기)</a>
+  <p class="note">‘FDA approved’는 PMA로 승인된 기기에만 쓰는 말이고, 510(k)를 거친 기기는 ‘FDA cleared’라고 합니다. 기사나 회사 자료에서 어느 말을 쓰는지 보면 어떤 경로를 거쳤는지 짐작할 수 있습니다. 참고로 TPLC에는 제품 코드가 붙은 자료만 모이므로, 코드가 없는 기록은 빠져 있습니다.</p>
+</section>
+
+<section class="sec wrap" id="s-path" aria-labelledby="h-path">
+  <h2 id="h-path">인허가 경로에 따라 리콜 원인이 다를까<sup><a data-q="&limit=1000" target="_blank" rel="noopener" aria-label="출처 6: FDA 원본 기록 새 탭에서 열기">6</a></sup></h2>
+  <p class="lead" id="pathLead">기록을 불러오는 중입니다.</p>
+  <p class="unit">앞에서 본 510(k)와 PMA로 나눠, 원인이 특정된 리콜 사건 가운데 각 원인이 차지하는 비율을 비교했습니다.</p>
+  <dl class="paths" id="pathCounts"></dl>
+  <div id="pathCols"></div>
+</section>
+
+<section class="sec wrap" id="s-device" aria-labelledby="h-device">
+  <h2 id="h-device">어떤 심장 기기가 리콜이 많았을까<sup><a data-q="&limit=1000" target="_blank" rel="noopener" aria-label="출처 6: FDA 원본 기록 새 탭에서 열기">6</a></sup></h2>
+  <p class="lead" id="devLead">기록을 불러오는 중입니다.</p>
+  <p class="unit">리콜 사건 수 기준이며, 한 사건에 여러 기기가 들어 있으면 기기마다 한 번씩 셉니다. 기기 이름 옆 코드를 누르면 그 기기의 FDA 기록(TPLC)이 열립니다.</p>
+  <ol class="bars" id="devBars"></ol>
+  <div id="devOrig"></div>
+</section>
+
+<section class="sec wrap" id="s-cause" aria-labelledby="h-cause">
+  <h2 id="h-cause">리콜은 왜 시작됐을까<sup><a data-q="&count=root_cause_description.exact&limit=1000" target="_blank" rel="noopener" aria-label="출처 3: FDA 원본 조회 결과 새 탭에서 열기">3</a></sup></h2>
+  <p class="lead" id="causeLead">기록을 불러오는 중입니다.</p>
+  <p class="unit">FDA가 기록마다 붙인 근본 원인을 리콜 사건 수로 셌습니다. 건수가 같으면 함께 보여 줍니다.</p>
+  <ol class="bars" id="causeBars"></ol>
+  <div id="causeRest"></div>
+  <p class="subh">원인을 특정하지 않은 분류</p>
+  <ol class="bars" id="causeOther"></ol>
+  <div id="causeOrig"></div>
+</section>
+
+<style>
 .method{padding-block:clamp(40px,7vh,72px)}
 .method h2{margin:0;font-size:clamp(22px,2.4vw,28px);font-weight:700;letter-spacing:-.02em}
 .method .sub{margin:8px 0 28px;font-size:17px;line-height:1.7;color:var(--mute);max-width:38em}
@@ -119,11 +316,11 @@ body:not(.ready) .val{opacity:.35}
 </style>
 <section class="method wrap" id="method" aria-labelledby="mh">
   <h2 id="mh">근거와 방법</h2>
-  <p class="sub">이 페이지의 숫자는 모두 아래 조회에서 나옵니다. 매주 화요일 GitHub의 자동 실행 기능이 FDA에서 같은 조회를 해서 결과를 이 사이트에 저장합니다. 숫자 옆 번호나 아래 버튼을 누르면 지금 시점의 FDA 원본 데이터가 새 탭에서 열립니다.</p>
+  <p class="sub">이 페이지의 숫자는 모두 아래 조회에서 가져옵니다. 매주 화요일 GitHub의 자동 실행 기능이 FDA에 같은 조회를 보내 결과를 이 사이트에 저장합니다. 숫자 옆 번호나 아래 버튼을 누르면 현재 시점의 FDA 원본 데이터가 새 탭에서 열립니다.</p>
   <ol class="refs">
     <li id="r1"><span class="n">1</span><div>
       <h3>전체 건수</h3>
-      <p>미국 FDA의 공개 데이터 서비스 openFDA에서 의료기기 리콜 기록을 조회했습니다. 기록에 붙은 진료 분야가 심혈관인 것만 셉니다.</p>
+      <p>미국 FDA의 공개 데이터 서비스 openFDA에서 의료기기 리콜 기록을 조회했습니다. 기록의 진료 분야가 심혈관인 것만 셉니다.</p>
       <p class="en">조건: openfda.medical_specialty_description = "Cardiovascular"</p>
       <div class="q"><a target="_blank" rel="noopener" data-q="&limit=1">FDA 원본 조회 결과</a><a href="data/recalls.json" target="_blank" rel="noopener">이 사이트에 저장된 데이터</a><a href="https://open.fda.gov/apis/device/recall/" target="_blank" rel="noopener">openFDA 리콜 데이터 안내</a></div>
     </div></li>
@@ -135,7 +332,7 @@ body:not(.ready) .val{opacity:.35}
     </div></li>
     <li id="r3"><span class="n">3</span><div>
       <h3>근본 원인</h3>
-      <p>FDA가 기록마다 붙인 근본 원인별 건수입니다. 영어 원문은 FDA 분류 그대로이고, 한국어 이름은 만든 사람이 옮긴 것입니다. 원인을 특정하지 않은 네 가지 분류는 순위에서 뺐습니다.</p>
+      <p>FDA가 기록마다 붙인 근본 원인별 건수입니다. 영어 원문은 FDA 분류 그대로이고, 한국어 이름은 만든 사람이 옮긴 것입니다. 원인을 특정하지 않은 네 가지 분류는 순위에서 제외했습니다.</p>
       <p class="en">뺀 분류: Other, Under Investigation by firm, Pending, Unknown/Undetermined by firm · 항목 이름: root_cause_description</p>
       <div class="q"><a target="_blank" rel="noopener" data-q="&count=root_cause_description.exact&limit=1000">FDA 원본 조회 결과</a></div>
     </div></li>
@@ -149,9 +346,31 @@ body:not(.ready) .val{opacity:.35}
       <p>FDA는 openFDA 자료를 의료 결정에 쓰지 말고, 검증되지 않은 자료로 보라고 안내합니다. 대중에게 경보를 내리거나 리콜 진행 상황을 추적하는 용도로도 쓰지 말라고 합니다. 리콜 상태는 위험 등급이 매겨진 뒤 갱신되지 않고, 기록은 나중에 고쳐질 수 있습니다.</p>
       <div class="q"><a href="https://open.fda.gov/apis/device/recall/" target="_blank" rel="noopener">openFDA 리콜 데이터 안내</a><a href="https://open.fda.gov/terms/" target="_blank" rel="noopener">openFDA 이용 약관</a></div>
     </div></li>
+    <li id="r6"><span class="n">6</span><div>
+      <h3>리콜 사건 단위 비교 (인허가 경로, 기기, 근본 원인)</h3>
+      <p>FDA 리콜 기록 전체를 1,000건씩 나눠 받아 저장했습니다. 비교에서는 리콜 사건 번호 하나를 한 건으로 셉니다. 리콜 한 번에 제품이 수십 개 묶이면 제품 단위로는 수십 건이 되어 비교가 한쪽으로 쏠리기 때문입니다. 기기나 인허가 경로가 섞인 사건은 각각에 포함된 사건으로 한 번씩 세므로, 합계가 전체 사건 수보다 클 수 있습니다. <span id="mixNote"></span></p>
+      <p>510(k) 번호와 PMA 번호가 모두 없는 기록은 이유를 기록만으로 알 수 없어 ‘번호 없음’으로만 표시합니다. 기기 이름과 원인의 한국어 이름은 만든 사람이 옮긴 것이며, FDA 영어 원문을 함께 적었습니다.</p>
+      <p class="en">항목 이름: res_event_number, k_numbers, pma_numbers, openfda.device_name, root_cause_description</p>
+      <div class="q"><a target="_blank" rel="noopener" data-q="&limit=1000">FDA 원본 기록 (첫 1,000건)</a><a href="data/records.json" target="_blank" rel="noopener">이 사이트에 저장된 기록 전체</a><a href="https://open.fda.gov/apis/device/" target="_blank" rel="noopener">FDA 510(k) 설명 (openFDA)</a><a href="https://www.fda.gov/medical-devices/premarket-submissions/premarket-approval-pma" target="_blank" rel="noopener">FDA PMA 설명</a></div>
+    </div></li>
+    <li id="r7"><span class="n">7</span><div>
+      <h3>인허가 기록 보는 법</h3>
+      <p>FDA의 의료기기 데이터베이스 안내, 제품 코드 분류 파일 설명, 510(k) 요약서 규정(21 CFR 807.92), 실질적 동등성 판단 기준을 정리했습니다. 510(k) 문서 구성은 실제 문서 한 건(K152525)을 예로 들었습니다.</p>
+      <div class="q"><a href="https://www.fda.gov/Medical-Devices/Device-Advice-Comprehensive-Regulatory-Assistance/Medical-Device-Databases" target="_blank" rel="noopener">FDA 의료기기 데이터베이스</a><a href="https://www.fda.gov/medical-devices/classify-your-medical-device/download-product-code-classification-files" target="_blank" rel="noopener">제품 코드 분류 파일 설명</a><a href="https://www.ecfr.gov/current/title-21/chapter-I/subchapter-H/part-807/subpart-E/section-807.92" target="_blank" rel="noopener">21 CFR 807.92</a><a href="https://www.accessdata.fda.gov/cdrh_docs/pdf15/K152525.pdf" target="_blank" rel="noopener">510(k) 예시 K152525</a></div>
+    </div></li>
+    <li id="r8"><span class="n">8</span><div>
+      <h3>인허가 경로와 수수료</h3>
+      <p>수수료는 FDA 의료기기 수수료표의 2027 회계연도 금액입니다(2026년 12월 13일 확인). 경로 설명은 FDA의 510(k), De Novo, PMA 안내 페이지를 따랐습니다. 수수료는 매년 10월에 바뀌므로 신청 전에 반드시 FDA 원문을 다시 확인해야 합니다.</p>
+      <div class="q"><a href="https://www.fda.gov/forindustry/userfees/medicaldeviceuserfee/ucm452519.htm" target="_blank" rel="noopener">FDA 수수료표</a><a href="https://www.fda.gov/medical-devices/premarket-notification-510k/510k-submission-process" target="_blank" rel="noopener">510(k) 심사 과정</a><a href="https://fda.gov/medical-devices/premarket-submissions/de-novo-classification-request" target="_blank" rel="noopener">De Novo 안내</a><a href="https://www.fda.gov/medical-devices/premarket-submissions/premarket-approval-pma" target="_blank" rel="noopener">PMA 안내</a></div>
+    </div></li>
+    <li id="r9"><span class="n">9</span><div>
+      <h3>리콜이란 무엇일까</h3>
+      <p>FDA의 의료기기 리콜 설명 페이지와 미국 연방규정 21 CFR 7.3의 리콜·시장 철수·재고 회수 정의를 정리했습니다. 위험 등급 설명은 FDA 문장을 우리말로 옮긴 것입니다.</p>
+      <div class="q"><a href="https://www.fda.gov/medical-devices/medical-device-recalls-and-early-alerts/what-medical-device-recall" target="_blank" rel="noopener">FDA 의료기기 리콜이란</a><a href="https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-7/subpart-A/section-7.3" target="_blank" rel="noopener">21 CFR 7.3 정의</a></div>
+    </div></li>
   </ol>
   <div class="who">
-    <div><h3>만든 사람</h3><p>신이서. 의공학을 전공하는 학부생입니다. 의료 전문가가 아니며, 이 사이트는 공개 자료를 정리한 학습용 아카이브입니다.</p></div>
+    <div><h3>만든 사람</h3><p>신이서입니다. 의공학을 전공하는 학부생입니다. 의료 전문가가 아니며, 이 사이트는 공개 자료를 정리한 학습용 아카이브입니다.</p></div>
     <div><h3>운영 방식</h3><p>광고나 후원이 없습니다. 이 페이지는 방문 분석 도구를 쓰지 않습니다. 지금 보이는 숫자는 <span id="fetched" class="num">—</span>에 FDA에서 받은 것입니다.</p></div>
   </div>
 </section>
@@ -161,8 +380,10 @@ body:not(.ready) .val{opacity:.35}
 const BASE='https://api.fda.gov/device/recall.json?search=openfda.medical_specialty_description:%22Cardiovascular%22';
 const $=id=>document.getElementById(id);
 const fmt=n=>n.toLocaleString('ko-KR');
-const SKIP=new Set(['Other','Under Investigation by firm','Pending','Unknown/Undetermined by firm']);
-const KO={'Process control':'공정 관리','Device Design':'기기 설계','Nonconforming Material/Component':'부적합 자재·부품','Component design/selection':'부품 설계·선정','Software design':'소프트웨어 설계','Packaging process control':'포장 공정 관리','Process change control':'공정 변경 관리','Process design':'공정 설계'};
+const SKIP=new Set(['Other','Under Investigation by firm','Pending','Unknown/Undetermined by firm',null]);
+const KO={'Process control':'공정 관리','Device Design':'기기 설계','Software design':'소프트웨어 설계','Nonconforming Material/Component':'부적합 자재·부품','Component design/selection':'부품 설계·선정','Employee error':'작업자 실수','Process design':'공정 설계','Packaging process control':'포장 공정 관리','Process change control':'공정 변경 관리','Labeling mix-ups':'표시기재 뒤바뀜','Packaging':'포장','Error in labeling':'표시기재 오류','Labeling design':'표시기재 설계','Labeling Change Control':'표시기재 변경 관리','Component change control':'부품 변경 관리','Material/Component Contamination':'자재·부품 오염','Mixed-up of materials/components':'자재·부품 뒤섞임','Package design/selection':'포장 설계·선정','Software Design Change':'소프트웨어 설계 변경','Equipment maintenance':'장비 유지보수','No Marketing Application':'시판 허가 신청 없음','Incorrect or no expiration date':'유효기간 오류·누락','Labeling False and Misleading':'거짓·오해 소지 표시기재','Software Manufacturing/Software Deployment':'소프트웨어 제조·배포','Use error':'사용 오류','Vendor change control':'공급업체 변경 관리','Software change control':'소프트웨어 변경 관리','Environmental control':'환경 관리','Packaging change control':'포장 변경 관리','Software in the Use Environment':'사용 환경의 소프트웨어','Storage':'보관','Release of Material/Component prior to receiving test results':'시험 결과 확인 전 자재·부품 출고','Software design (manufacturing process)':'소프트웨어 설계(제조 공정)','Finished device change control':'완제품 변경 관리','Reprocessing Controls':'재처리 관리','Manufacturing material removal':'제조 잔류물 제거','Other':'기타','Under Investigation by firm':'업체 조사 중','Pending':'미정','Unknown/Undetermined by firm':'업체가 원인 불명으로 보고'};
+const DEV={'Automated External Defibrillators (Non-Wearable)':'자동심장충격기(AED, 비착용형)','Monitor, Physiological, Patient(With Arrhythmia Detection Or Alarms)':'환자감시장치(부정맥 감지·경보 있음)','Introducer, Catheter':'카테터 도입기','Catheter, Percutaneous':'경피적 카테터','Console, Heart-Lung Machine, Cardiopulmonary Bypass':'인공심폐기 콘솔','Cardiovascular Procedure Kit':'심혈관 시술 키트','Catheter, Cannula And Tubing, Vascular, Cardiopulmonary Bypass':'심폐우회용 혈관 카테터·캐뉼라·튜브','Computer, Diagnostic, Programmable':'프로그래밍 가능한 진단용 컴퓨터','Catheter, Intravascular, Diagnostic':'진단용 혈관내 카테터','Wire, Guide, Catheter':'카테터 가이드와이어','Monitor, Physiological, Patient (Without Arrhythmia Detection Or Alarms)':'환자감시장치(부정맥 감지·경보 없음)','System, Balloon, Intra-Aortic And Control':'대동맥내 풍선 펌프 시스템','Cardiac Catheterization Kit':'심도자 키트','Detector And Alarm, Arrhythmia':'부정맥 감지·경보기'};
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let months=null,nm=0,hiFrom=0,prog=1,hover=-1;
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ease=t=>1-Math.pow(1-t,3);
@@ -225,6 +446,86 @@ function axis(){
   $('axis').innerHTML=ys.map(y=>`<span>${y}</span>`).join('');
 }
 
+
+function row(label,orig,val,pct,cls){
+  return `<li class="${cls||''}"${orig?` title="${esc(orig)}"`:''}><span class="lb">${esc(label)}</span><span class="tr"><span class="fill" data-w="${pct.toFixed(2)}"></span></span><span class="v num">${esc(val)}</span></li>`;
+}
+function origTable(title,rows){
+  return `<details class="orig"><summary>${esc(title)}</summary><table><tbody>${rows.map(([k,e,n])=>`<tr><td>${esc(k)}</td><td>${esc(e)}</td><td class="num">${esc(n)}</td></tr>`).join('')}</tbody></table></details>`;
+}
+function fillBars(root){
+  const go=()=>root.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%');
+  if(still){root.querySelectorAll('.fill').forEach(f=>{f.style.transition='none'});go();return}
+  const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();requestAnimationFrame(go)}},{threshold:.25});
+  io.observe(root);
+}
+function pathOf(r){return r.k.length&&r.pma.length?'both':r.pma.length?'pma':r.k.length?'k':'none'}
+function renderRecords(D){
+  const R=D.records;
+  const ev=new Map();
+  for(const r of R){if(!ev.has(r.event))ev.set(r.event,{causes:new Set(),devices:new Map(),paths:new Set()});const e=ev.get(r.event);e.causes.add(r.cause);e.devices.set(r.device,(e.devices.get(r.device)||0)+1);e.paths.add(pathOf(r))}
+  const E=[...ev.values()],nE=E.length;
+  const mixed=E.filter(e=>e.causes.size>1).length;
+  $('mixNote').textContent=mixed?`근본 원인이 둘 이상인 사건 ${fmt(mixed)}건은 원인마다 한 번씩 셉니다.`:`이번에 받은 기록에서는 같은 사건 안의 근본 원인이 모두 같았습니다.`;
+  const ko=t=>t==null?'원인 기록 없음':(KO[t]||t);
+
+  /* 1. 경로 */
+  const PN={k:'510(k)',pma:'PMA',none:'번호 없음',both:'두 번호 모두'};
+  const pc={k:0,pma:0,none:0,both:0};for(const e of E)for(const p of e.paths)pc[p]++;
+  $('pathCounts').innerHTML=['k','pma','none','both'].map(p=>`<div><dt>${PN[p]} 제품이 포함된 사건</dt><dd class="num">${fmt(pc[p])}<small>건</small></dd></div>`).join('');
+  const share={},nn={};
+  for(const p of ['k','pma']){
+    const es=E.filter(e=>e.paths.has(p)),cnt=new Map();
+    for(const e of es)for(const c of e.causes)if(!SKIP.has(c))cnt.set(c,(cnt.get(c)||0)+1);
+    nn[p]=es.filter(e=>[...e.causes].some(c=>!SKIP.has(c))).length;share[p]=cnt;
+  }
+  const topOf=p=>[...share[p]].sort((a,b)=>b[1]-a[1]);
+  const pick=[...new Set([...topOf('k').slice(0,5),...topOf('pma').slice(0,5)].map(([c])=>c))];
+  const pct=(p,c)=>(share[p].get(c)||0)/nn[p]*100;
+  pick.sort((a,b)=>pct('k',b)-pct('k',a));
+  const pmax=Math.max(...pick.flatMap(c=>[pct('k',c),pct('pma',c)]));
+  $('pathCols').innerHTML=`<p class="legend"><span style="--sw:var(--bar)">510(k) · 원인이 특정된 사건 ${fmt(nn.k)}건</span><span style="--sw:var(--red)">PMA · 원인이 특정된 사건 ${fmt(nn.pma)}건</span></p>
+  <ol class="bars pair">${pick.map(c=>`<li title="${esc(c)}"><span class="lb">${esc(ko(c))}</span><span class="trs"><span class="tr"><span class="fill" data-w="${(pct('k',c)/pmax*100).toFixed(2)}"></span></span><span class="tr"><span class="fill pm" data-w="${(pct('pma',c)/pmax*100).toFixed(2)}"></span></span></span><span class="v num"><b>${pct('k',c).toFixed(1)}%</b><b>${pct('pma',c).toFixed(1)}%</b></span></li>`).join('')}</ol>
+  ${nn.pma<100?`<p class="warn">PMA는 원인이 특정된 사건이 ${fmt(nn.pma)}건뿐이라 한두 건에도 비율이 크게 달라집니다. 경향을 단정하기 어렵습니다.</p>`:''}
+  ${origTable('FDA 영어 원문과 건수 보기',pick.map(c=>[ko(c),c,`510(k) ${fmt(share.k.get(c)||0)}건 · PMA ${fmt(share.pma.get(c)||0)}건`]))}`;
+  const tk=topOf('k')[0]?.[0],tp=topOf('pma')[0]?.[0];
+  $('pathLead').textContent=tk&&tk===tp?`두 경로 모두 ‘${ko(tk)}’ 때문에 시작된 리콜이 가장 많았습니다.`:`510(k)는 ‘${ko(tk)}’, PMA는 ‘${ko(tp)}’ 때문에 시작된 리콜이 가장 많았습니다.`;
+  fillBars($('pathCols'));
+
+  /* 2. 기기 */
+  const dv=new Map(),dr=new Map();
+  for(const r of R)dr.set(r.device,(dr.get(r.device)||0)+1);
+  for(const e of E)for(const d of e.devices.keys())dv.set(d,(dv.get(d)||0)+1);
+  const ds=[...dv].sort((a,b)=>b[1]-a[1]);const cut=ds[Math.min(11,ds.length-1)][1];
+  const dtop=ds.filter(([,v])=>v>=cut),dmax=dtop[0][1];
+  const dc=new Map();for(const r of R){if(!dc.has(r.device))dc.set(r.device,new Set());if(r.code)dc.get(r.device).add(r.code)}
+  const TPLC='https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfTPLC/tplc.cfm?id=';
+  $('devBars').innerHTML=dtop.map(([d,v],i)=>`<li class="${i===0?'top':''}" title="${esc(d)}"><span class="lb">${esc(DEV[d]||d||'이름 없음')}<span class="codes">${[...(dc.get(d)||[])].sort().map(c=>`<a href="${TPLC}${encodeURIComponent(c)}" target="_blank" rel="noopener" aria-label="제품 코드 ${esc(c)}의 FDA TPLC 기록 새 탭에서 열기">${esc(c)}</a>`).join('')}</span></span><span class="tr"><span class="fill" data-w="${(v/dmax*100).toFixed(2)}"></span></span><span class="v num">${fmt(v)}건</span></li>`).join('');
+  $('devOrig').innerHTML=origTable('FDA 영어 원문과 제품 기록 수 보기',dtop.map(([d,v])=>[DEV[d]||d,d,`사건 ${fmt(v)} · 제품 ${fmt(dr.get(d))}`]));
+  $('devLead').textContent=`리콜 사건이 가장 많았던 기기는 ${DEV[dtop[0][0]]||dtop[0][0]}입니다. 전체 ${fmt(dv.size)}종 가운데 상위 ${dtop.length}종을 보여 줍니다.`;
+  fillBars($('devBars'));
+
+  /* 3. 원인 */
+  const cv=new Map();for(const e of E)for(const c of e.causes)cv.set(c,(cv.get(c)||0)+1);
+  const named=[...cv].filter(([c])=>!SKIP.has(c)).sort((a,b)=>b[1]-a[1]);
+  const un=[...cv].filter(([c])=>SKIP.has(c)).sort((a,b)=>b[1]-a[1]);
+  const ccut=named[Math.min(11,named.length-1)][1];
+  const top12=named.filter(([,v])=>v>=ccut),rest=named.filter(([,v])=>v<ccut),cmax=Math.max(top12[0][1],...un.map(([,v])=>v));
+  $('causeBars').innerHTML=top12.map(([c,v],i)=>row(ko(c),c,fmt(v)+'건',v/cmax*100,i===0?'top':'')).join('');
+  $('causeRest').innerHTML=rest.length?`<details class="more"><summary>나머지 ${rest.length}가지 원인 보기 (합계 ${fmt(rest.reduce((s,[,v])=>s+v,0))}건)</summary><ol class="bars">${rest.map(([c,v])=>row(ko(c),c,fmt(v)+'건',v/cmax*100,'')).join('')}</ol></details>`:'';
+  $('causeOther').innerHTML=un.map(([c,v])=>row(ko(c),c||'',fmt(v)+'건',v/cmax*100,'dim')).join('');
+  $('causeOrig').innerHTML=origTable('FDA 영어 원문 보기',[...top12,...rest,...un].map(([c,v])=>[ko(c),c||'(빈칸)',fmt(v)+'건']));
+  $('causeLead').textContent=`리콜 사건 ${fmt(nE)}건 가운데 가장 많은 원인은 ‘${ko(top12[0][0])}’(${fmt(top12[0][1])}건)입니다. 원인을 특정하지 않은 사건은 ${fmt(un.reduce((s,[,v])=>s+v,0))}건입니다.`;
+  fillBars($('causeBars'));fillBars($('causeOther'));
+  for(const d of document.querySelectorAll('#causeRest details'))d.addEventListener('toggle',()=>d.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%'),{once:true});
+}
+{
+  const F=[['510(k)',28653,7163],['513(g)',8596,4298],['De Novo',191020,47755],['PMA',636732,159183]];
+  const usd=n=>'$'+n.toLocaleString('en-US'),mx=636732;
+  $('feeBars').innerHTML=F.map(([k,a,b],i)=>`<li${k==='PMA'?' class="top"':''}><span class="lb">${k}</span><span class="tr"><span class="fill" data-w="${(a/mx*100).toFixed(2)}"></span></span><span class="v num">${usd(a)}<small>소기업 ${usd(b)}</small></span></li>`).join('');
+  fillBars($('feeBars'));
+}
+function recFail(){for(const id of ['pathLead','devLead','causeLead'])$(id).textContent='저장된 기록을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.'}
 function fail(){
   for(const id of ['total','recent','cause','peak'])$(id).textContent='—';
   $('updated').textContent='확인 실패';document.body.classList.add('ready');
@@ -268,6 +569,7 @@ fetch('data/recalls.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(
   $('hl').hidden=false;axis();document.body.classList.add('ready');
   const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();counted.then(grow)}},{threshold:.6});
   prog=0;draw();io.observe($('tl'));
+  fetch('data/records.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(D=>{if(!Array.isArray(D.records))throw new Error('형식');renderRecords(D)}).catch(recFail);
 })
 .catch(fail);
 }
