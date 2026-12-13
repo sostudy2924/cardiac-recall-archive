@@ -50,20 +50,20 @@ header .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-ite
 .fig dd small{display:block;margin-top:8px;font-size:14px;font-weight:400;color:var(--mute);letter-spacing:0;line-height:1.5}
 </style>
 <section class="hero wrap" aria-labelledby="t">
-  <h1 id="t">2002년부터 지금까지, 심장 기기 리콜 <span id="total" class="num">—</span>건<sup><a data-q="&limit=1" target="_blank" rel="noopener" aria-label="출처 1: FDA 원본 조회 결과 새 탭에서 열기">1</a></sup></h1>
+  <h1 id="t">2002년부터 지금까지, 심장 기기 리콜 <span id="total" class="num val">—</span>건<sup><a data-q="&limit=1" target="_blank" rel="noopener" aria-label="출처 1: FDA 원본 조회 결과 새 탭에서 열기">1</a></sup></h1>
   <p class="lede">미국 FDA가 공개한 의료기기 리콜 기록 가운데 심혈관 분야 기기만 모았습니다. 숫자는 매주 FDA에서 자동으로 새로 받아 옵니다. 숫자 옆 번호를 누르면 FDA 원본 데이터가 열립니다.</p>
   <dl class="figs">
     <div class="fig">
       <dt>최근 12개월</dt>
-      <dd><span id="recent" class="num">—</span>건<sup><a data-q="&count=event_date_initiated" target="_blank" rel="noopener" aria-label="출처 2: FDA 원본 조회 결과 새 탭에서 열기">2</a></sup><small id="recentNote">리콜 시작일 기준</small></dd>
+      <dd><span id="recent" class="num val">—</span>건<sup><a data-q="&count=event_date_initiated" target="_blank" rel="noopener" aria-label="출처 2: FDA 원본 조회 결과 새 탭에서 열기">2</a></sup><small id="recentNote">리콜 시작일 기준</small></dd>
     </div>
     <div class="fig">
       <dt>가장 많이 기록된 원인</dt>
-      <dd><span id="cause">—</span><sup><a data-q="&count=root_cause_description.exact&limit=1000" target="_blank" rel="noopener" aria-label="출처 3: FDA 원본 조회 결과 새 탭에서 열기">3</a></sup><small id="causeNote">‘기타’, ‘조사 중’, ‘미정’ 기록은 제외</small></dd>
+      <dd><span id="cause" class="val">—</span><sup><a data-q="&count=root_cause_description.exact&limit=1000" target="_blank" rel="noopener" aria-label="출처 3: FDA 원본 조회 결과 새 탭에서 열기">3</a></sup><small id="causeNote">‘기타’, ‘조사 중’, ‘미정’ 기록은 제외</small></dd>
     </div>
     <div class="fig">
       <dt>리콜이 가장 많았던 해</dt>
-      <dd><span id="peak" class="num">—</span><sup><a data-q="&count=event_date_initiated" target="_blank" rel="noopener" aria-label="출처 2: FDA 원본 조회 결과 새 탭에서 열기">2</a></sup><small id="peakNote">리콜 시작일 기준</small></dd>
+      <dd><span id="peak" class="num val">—</span><sup><a data-q="&count=event_date_initiated" target="_blank" rel="noopener" aria-label="출처 2: FDA 원본 조회 결과 새 탭에서 열기">2</a></sup><small id="peakNote">리콜 시작일 기준</small></dd>
     </div>
   </dl>
 </section>
@@ -78,6 +78,13 @@ header .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-ite
 .hl{position:absolute;top:-2px;right:0;font-size:13px;font-weight:600;color:var(--redink);white-space:nowrap}
 .axis{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--mute)}
 .err{margin:0;padding:24px 0;font-size:15px}
+#tl{cursor:crosshair;outline:none}
+#tl:focus-visible{box-shadow:0 0 0 2px var(--redink)}
+.tip{position:absolute;top:0;left:0;padding:6px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);font-size:13px;line-height:1.4;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s ease-out}
+.tip.on{opacity:1}
+.tip b{font-weight:650}
+.val{transition:opacity .3s ease-out}
+body:not(.ready) .val{opacity:.35}
 </style>
 <section class="band" aria-labelledby="tlh">
   <div class="wrap">
@@ -85,7 +92,8 @@ header .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-ite
     <p class="cap">막대 하나가 한 달입니다. 빨간 막대는 최근 12개월이고, 가장 많았던 달은 <span id="maxm" class="num">—</span>입니다.</p>
     <div class="chart" id="chart">
       <span class="hl" id="hl" hidden>최근 12개월</span>
-      <canvas id="tl" role="img" aria-label="2002년부터 현재까지 달별 심장 기기 리콜 건수. 최근 12개월은 빨간색."></canvas>
+      <canvas id="tl" role="img" tabindex="0" aria-label="2002년부터 현재까지 달별 심장 기기 리콜 건수. 최근 12개월은 빨간색. 좌우 화살표로 달별 건수를 볼 수 있습니다."></canvas>
+      <div class="tip" id="tip" role="status" aria-live="polite"></div>
     </div>
     <div class="axis num" id="axis"></div>
   </div>
@@ -155,7 +163,9 @@ const $=id=>document.getElementById(id);
 const fmt=n=>n.toLocaleString('ko-KR');
 const SKIP=new Set(['Other','Under Investigation by firm','Pending','Unknown/Undetermined by firm']);
 const KO={'Process control':'공정 관리','Device Design':'기기 설계','Nonconforming Material/Component':'부적합 자재·부품','Component design/selection':'부품 설계·선정','Software design':'소프트웨어 설계','Packaging process control':'포장 공정 관리','Process change control':'공정 변경 관리','Process design':'공정 설계'};
-let months=null,nm=0,hiFrom=0;
+let months=null,nm=0,hiFrom=0,prog=1,hover=-1;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ease=t=>1-Math.pow(1-t,3);
 
 for(const a of document.querySelectorAll('a[data-q]'))a.href=BASE+a.dataset.q;
 
@@ -169,10 +179,42 @@ function draw(){
   const top=22,max=Math.max(...months),bw=w/nm,gap=bw>3?1:0;
   const css=getComputedStyle(document.documentElement);
   const gray=css.getPropertyValue('--bar').trim(),red=css.getPropertyValue('--red').trim(),rule=css.getPropertyValue('--rule').trim();
-  months.forEach((v,i)=>{if(!v)return;const ph=Math.max(1,v/max*(h-top));x.fillStyle=i>=hiFrom?red:gray;x.fillRect(i*bw,h-ph,Math.max(1,bw-gap),ph)});
+  const ink=css.getPropertyValue('--ink').trim(),redink=css.getPropertyValue('--redink').trim();
+  months.forEach((v,i)=>{if(!v)return;const k=ease(Math.min(1,Math.max(0,(prog*1.6-i/nm*0.6)/1)));if(k<=0)return;const ph=Math.max(1,v/max*(h-top))*k;x.fillStyle=i===hover?(i>=hiFrom?redink:ink):(i>=hiFrom?red:gray);x.fillRect(i*bw,h-ph,Math.max(1,bw-gap),ph)});
   x.fillStyle=rule;x.fillRect(0,h-1,w,1);
 }
-const ro=new ResizeObserver(draw);ro.observe($('tl'));
+const ro=new ResizeObserver(()=>draw());ro.observe($('tl'));
+
+function grow(){
+  if(still){prog=1;draw();return}
+  const t0=performance.now(),dur=1100;
+  const step=t=>{prog=Math.min(1,(t-t0)/dur);draw();if(prog<1)requestAnimationFrame(step)};
+  prog=0;requestAnimationFrame(step);
+}
+function countUp(el,to){
+  if(still){el.textContent=fmt(to);return}
+  const t0=performance.now(),dur=900;
+  const step=t=>{const k=Math.min(1,(t-t0)/dur);el.textContent=fmt(Math.round(to*ease(k)));if(k<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}
+function label(i){return `${2002+Math.floor(i/12)}년 ${i%12+1}월`}
+function showTip(i){
+  const c=$('tl'),tip=$('tip');
+  if(i<0||i>=nm){hover=-1;tip.classList.remove('on');draw();return}
+  hover=i;draw();
+  tip.innerHTML=`<b>${label(i)}</b> · ${fmt(months[i])}건`;
+  const bw=c.clientWidth/nm,x=(i+.5)*bw,tw=tip.offsetWidth;
+  tip.style.transform=`translate(${Math.max(0,Math.min(c.clientWidth-tw,x-tw/2))}px,-34px)`;
+  tip.classList.add('on');
+}
+{
+  const c=$('tl');
+  c.addEventListener('pointermove',e=>{if(!months)return;const r=c.getBoundingClientRect();showTip(Math.floor((e.clientX-r.left)/r.width*nm))});
+  c.addEventListener('pointerleave',()=>{if(document.activeElement!==c)showTip(-1)});
+  c.addEventListener('blur',()=>showTip(-1));
+  c.addEventListener('focus',()=>{if(months&&hover<0)showTip(nm-1)});
+  c.addEventListener('keydown',e=>{if(!months)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();showTip(Math.max(0,Math.min(nm-1,(hover<0?nm-1:hover)+(e.key==='ArrowLeft'?-1:1))))}});
+}
 
 function axis(){
   const end=now.getFullYear(),ys=[];
@@ -183,7 +225,7 @@ function axis(){
 
 function fail(){
   for(const id of ['total','recent','cause','peak'])$(id).textContent='—';
-  $('updated').textContent='확인 실패';
+  $('updated').textContent='확인 실패';document.body.classList.add('ready');
   const p=document.createElement('p');p.className='err';
   p.textContent='저장된 데이터를 불러오지 못했습니다. 잠시 후 다시 열어 주세요. 아래 근거와 방법의 링크로 FDA 원본을 직접 열어 볼 수도 있습니다.';
   $('chart').replaceWith(p);$('axis').remove();
@@ -193,7 +235,8 @@ fetch('data/recalls.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(
 .then(d=>{
   if(!Number.isInteger(d.total)||!Array.isArray(d.date_counts)||!Array.isArray(d.root_causes))throw new Error('형식');
   $('updated').textContent=d.fda_last_updated||'—';
-  $('total').textContent=fmt(d.total);
+  $('t').setAttribute('aria-label',`2002년부터 지금까지, 심장 기기 리콜 ${fmt(d.total)}건`);
+  countUp($('total'),d.total);
   const f=new Date(d.fetched_at);if(!isNaN(f))now=f;
   $('fetched').textContent=`${f.getFullYear()}-${String(f.getMonth()+1).padStart(2,'0')}-${String(f.getDate()).padStart(2,'0')} ${String(f.getHours()).padStart(2,'0')}:${String(f.getMinutes()).padStart(2,'0')}`;
 
@@ -220,7 +263,9 @@ fetch('data/recalls.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(
   $('cause').textContent=KO[top.term]||top.term;
   $('causeNote').textContent=(KO[top.term]?top.term+' · ':'')+fmt(top.count)+'건 · ‘기타’, ‘조사 중’, ‘미정’ 제외';
 
-  $('hl').hidden=false;axis();draw();
+  $('hl').hidden=false;axis();document.body.classList.add('ready');
+  const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();grow()}},{threshold:.3});
+  prog=0;draw();io.observe($('tl'));
 })
 .catch(fail);
 }
