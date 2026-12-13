@@ -187,15 +187,17 @@ const ro=new ResizeObserver(()=>draw());ro.observe($('tl'));
 
 function grow(){
   if(still){prog=1;draw();return}
-  const t0=performance.now(),dur=1100;
+  const t0=performance.now(),dur=1700;
   const step=t=>{prog=Math.min(1,(t-t0)/dur);draw();if(prog<1)requestAnimationFrame(step)};
   prog=0;requestAnimationFrame(step);
 }
 function countUp(el,to){
-  if(still){el.textContent=fmt(to);return}
-  const t0=performance.now(),dur=900;
-  const step=t=>{const k=Math.min(1,(t-t0)/dur);el.textContent=fmt(Math.round(to*ease(k)));if(k<1)requestAnimationFrame(step)};
-  requestAnimationFrame(step);
+  return new Promise(done=>{
+    if(still){el.textContent=fmt(to);return done()}
+    const t0=performance.now(),dur=900;
+    const step=t=>{const k=Math.min(1,(t-t0)/dur);el.textContent=fmt(Math.round(to*ease(k)));if(k<1)requestAnimationFrame(step);else done()};
+    requestAnimationFrame(step);
+  });
 }
 function label(i){return `${2002+Math.floor(i/12)}년 ${i%12+1}월`}
 function showTip(i){
@@ -236,7 +238,7 @@ fetch('data/recalls.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(
   if(!Number.isInteger(d.total)||!Array.isArray(d.date_counts)||!Array.isArray(d.root_causes))throw new Error('형식');
   $('updated').textContent=d.fda_last_updated||'—';
   $('t').setAttribute('aria-label',`2002년부터 지금까지, 심장 기기 리콜 ${fmt(d.total)}건`);
-  countUp($('total'),d.total);
+  const counted=countUp($('total'),d.total).then(()=>new Promise(r=>setTimeout(r,still?0:250)));
   const f=new Date(d.fetched_at);if(!isNaN(f))now=f;
   $('fetched').textContent=`${f.getFullYear()}-${String(f.getMonth()+1).padStart(2,'0')}-${String(f.getDate()).padStart(2,'0')} ${String(f.getHours()).padStart(2,'0')}:${String(f.getMinutes()).padStart(2,'0')}`;
 
@@ -264,7 +266,7 @@ fetch('data/recalls.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(
   $('causeNote').textContent=(KO[top.term]?top.term+' · ':'')+fmt(top.count)+'건 · ‘기타’, ‘조사 중’, ‘미정’ 제외';
 
   $('hl').hidden=false;axis();document.body.classList.add('ready');
-  const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();grow()}},{threshold:.3});
+  const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();counted.then(grow)}},{threshold:.6});
   prog=0;draw();io.observe($('tl'));
 })
 .catch(fail);
